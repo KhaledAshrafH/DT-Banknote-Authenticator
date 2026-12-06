@@ -1,560 +1,152 @@
-# Banknote Authentication Decision Tree
+<div align="center">
 
-This Python code utilizes the decision tree algorithm from the scikit-learn library to perform banknote authentication. The code aims to analyze the impact of different train-test split ratios and training set sizes on the accuracy and size of the learned decision tree.
+<img src="assets/cover.png" alt="DT Banknote Authenticator cover" width="100%" />
 
-## Dataset
+# DT Banknote Authenticator
 
-The code uses the "BankNote_Authentication.csv" dataset, which contains four features (variance, skew, curtosis, and entropy) and a class attribute indicating whether a banknote is real or forged.
+**Decision trees that spot forged banknotes with about 98% accuracy, plus experiments that show how accuracy and tree size grow as the training set goes from 25% to 70%, all written up as a PDF report.**
 
-## Requirements
+<p>
+  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white" alt="scikit-learn" />
+  <img src="https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white" alt="NumPy" />
+  <img src="https://img.shields.io/badge/pandas-150458?style=for-the-badge&logo=pandas&logoColor=white" alt="pandas" />
+  <img src="https://img.shields.io/badge/Matplotlib-11557C?style=for-the-badge" alt="Matplotlib" />
+</p>
 
-The following libraries are imported in the code:
+<a href="https://khaledashraf.vercel.app/en/projects/decision-tree"><b>Portfolio</b></a> &nbsp;•&nbsp; <a href="https://github.com/KhaledAshrafH/DT-Banknote-Authenticator/issues"><b>Report an Issue</b></a>
 
-- `sklearn.tree`: Provides the decision tree classifier.
-- `pandas`: Used for data manipulation and analysis.
-- `sklearn.model_selection.train_test_split`: Splits the data into training and testing sets.
-- `numpy`: Handles mathematical operations and array manipulation.
-- `matplotlib.pyplot`: Enables data visualization.
+</div>
 
-## Functions
+---
 
-### `measureAccuracy(y_pred, y_test)`
+## 📖 About
 
-Calculates the accuracy of the predicted labels (`y_pred`) compared to the actual labels (`y_test`). Returns the accuracy as a floating-point value.
+**DT Banknote Authenticator** trains **decision trees** to tell **genuine banknotes from forgeries** using four numbers measured on each note's image. It then asks a simple question: *how much training data does a tree need, and what does more data do to the tree?* Two experiments answer it with repeated random splits, two plots and an auto-generated **PDF report**.
 
-### `Experiment_Utility(X, Y, splitRatio)`
+| | |
+|---|---|
+| 🗂️ **Dataset** | 1,372 banknotes · 4 features (`variance`, `skewness`, `curtosis`, `entropy`) · classes 0 / 1 (762 / 610) |
+| 🌳 **Model** | scikit-learn `DecisionTreeClassifier` with default settings |
+| 🧪 **Experiment 1** | **25%** training data, 5 random splits |
+| 📈 **Experiment 2** | **30, 40, 50, 60, 70%** training data, 5 random splits each: mean, max and min of accuracy and tree size |
+| 🎯 **Accuracy** | About **96%** with 25% of the data, about **98%** with 70% |
+| 📄 **Output** | `exp1.png`, `exp2.png`, `DecisionTreeReport.pdf` |
 
-Performs an experiment with a specific train-test split ratio (`splitRatio`) using the decision tree algorithm. Splits the data into training and testing sets, fits the decision tree model, and predicts the labels for the testing set. Returns the accuracy and the number of nodes in the decision tree.
+## 🔄 How It Works
 
-### `GetStats(array)`
+```mermaid
+flowchart LR
+    A[BankNote_Authentication.csv<br/>1,372 rows] --> B[Features X · class Y]
+    B --> C[Experiment 1<br/>train on 25% · 5 runs]
+    B --> D[Experiment 2<br/>train on 30 … 70% · 5 runs each]
+    C --> E[train_test_split<br/>→ fit tree → predict]
+    D --> E
+    E --> F[Accuracy<br/>+ node count]
+    F --> G[Mean · max · min<br/>per training size]
+    G --> H[exp1.png · exp2.png]
+    G --> I[DecisionTreeReport.pdf]
+```
 
-Calculates the mean, maximum, and minimum values of an input array. Returns the statistics as a NumPy array.
+Every run takes a new random split with `train_test_split`, grows a full tree on the training part, and records two numbers:
 
-### `Experiment(X, Y, splitRatio)`
+- **Accuracy** on the held-out part, from `measureAccuracy`.
+- **Tree size**, the number of nodes in the tree (`clf.tree_.node_count`).
 
-Performs multiple experiments with a fixed train-test split ratio (`splitRatio`). Reruns the experiment five times with different random splits of the data. Returns the accuracies and tree sizes for each experiment.
+## 📊 Results
 
-### `plotting(y_axis, fileName)`
+Five runs per size give a rough picture. To smooth it out, each training size from 25% to 70% was rerun **200 times** with the same code:
 
-Plots the y-axis values against the training set size. Saves the plot as an image file with the specified `fileName`.
+<p align="center">
+  <img src="assets/dt-experiments.png" alt="Mean test accuracy rises from 96.4% to 98.2% and mean tree size from 30 to 46 nodes as the training share goes from 25% to 70%" width="100%" />
+</p>
 
-### `main()`
+| Training share | 25% | 30% | 40% | 50% | 60% | 70% |
+|---|---|---|---|---|---|---|
+| **Mean accuracy** | 96.4% | 96.9% | 97.6% | 97.9% | 98.1% | 98.2% |
+| **Accuracy range** | 90.8–98.8% | 93.9–99.1% | 94.5–99.3% | 95.2–99.3% | 95.8–99.5% | 95.2–99.8% |
+| **Mean tree size** | 29.6 nodes | 32.2 | 36.0 | 39.5 | 42.7 | 46.0 |
 
-The main function reads the dataset, separates the features (X) and the labels (Y), and initializes matrices for accuracy and tree size statistics. It then runs two sets of experiments:
+- **More data, better trees.** Accuracy climbs about 2 points from 25% to 70%, and most of the gain comes before 50%.
+- **More data, bigger trees.** With no depth limit, the tree keeps splitting until every leaf is pure, so more examples mean more splits: about 30 nodes at 25%, about 46 at 70%.
+- **Five runs are noisy.** A single run of `main.py` can even show 50% beating 70%, as in this sample report:
 
-### Experiment 1: Fixed train-test split ratio
-- The function runs the experiment with a 75% training ratio, recording the accuracies and tree sizes for each iteration.
-- The size of each iteration is displayed in the following table:
+```text
+Experiment 2 · Accuracy for each iteration
+Iteration     Mean       Max       Min
+   30%       0.96337   0.97711   0.95317
+   40%       0.9767    0.98422   0.95631
+   50%       0.98134   0.98542   0.97376
+   60%       0.98069   0.98543   0.96721
+   70%       0.97816   0.98544   0.96845
+```
 
-<div class="WordSection1" align="center"><table class="MsoNormalTable" border="1" cellspacing="0" cellpadding="0" style="margin-left:5.8pt;border-collapse:collapse;mso-table-layout-alt:fixed;
- border:none;mso-border-alt:solid black .75pt;mso-yfti-tbllook:480;mso-padding-alt:
- 0cm 0cm 0cm 0cm;mso-border-insideh:.75pt solid black;mso-border-insidev:.75pt solid black">
- <tbody><tr style="mso-yfti-irow:0;mso-yfti-firstrow:yes;height:21.9pt">
-  <td width="359" valign="top" style="width:269.3pt;border:solid black 1.0pt;
-  mso-border-alt:solid black .75pt;background:#103E91;padding:0cm 0cm 0cm 0cm;
-  height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:55.1pt;
-  margin-bottom:0cm;margin-left:55.65pt;margin-bottom:.0001pt"><b style="mso-bidi-font-weight:normal"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt;font-family:&quot;Arial&quot;,sans-serif;mso-hansi-font-family:&quot;Arial MT&quot;;
-  mso-bidi-font-family:&quot;Arial MT&quot;;color:white">Set Size</span></b><b style="mso-bidi-font-weight:normal"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt;font-family:&quot;Arial&quot;,sans-serif;mso-hansi-font-family:&quot;Arial MT&quot;;
-  mso-bidi-font-family:&quot;Arial MT&quot;"><o:p></o:p></span></b></p>
-  </td>
-  <td width="359" valign="top" style="width:269.3pt;border:solid black 1.0pt;
-  border-left:none;mso-border-left-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  background:#103E91;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:55.1pt;
-  margin-bottom:0cm;margin-left:55.65pt;margin-bottom:.0001pt"><b style="mso-bidi-font-weight:normal"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt;font-family:&quot;Arial&quot;,sans-serif;mso-hansi-font-family:&quot;Arial MT&quot;;
-  mso-bidi-font-family:&quot;Arial MT&quot;;color:white">Accuracy</span></b><b style="mso-bidi-font-weight:normal"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt;font-family:&quot;Arial&quot;,sans-serif;mso-hansi-font-family:&quot;Arial MT&quot;;
-  mso-bidi-font-family:&quot;Arial MT&quot;"><o:p></o:p></span></b></p>
-  </td>
- </tr>
- <tr style="mso-yfti-irow:1;height:21.9pt">
-  <td width="359" valign="top" style="width:269.3pt;border:solid black 1.0pt;
-  border-top:none;mso-border-top-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:55.1pt;
-  margin-bottom:0cm;margin-left:55.65pt;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">25.0<o:p></o:p></span></p>
-  </td>
-  <td width="359" valign="top" style="width:269.3pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:55.1pt;
-  margin-bottom:0cm;margin-left:55.65pt;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">0.9620991253644315<o:p></o:p></span></p>
-  </td>
- </tr>
- <tr style="mso-yfti-irow:2;height:21.9pt">
-  <td width="359" valign="top" style="width:269.3pt;border:solid black 1.0pt;
-  border-top:none;mso-border-top-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:55.1pt;
-  margin-bottom:0cm;margin-left:55.65pt;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">31.0<o:p></o:p></span></p>
-  </td>
-  <td width="359" valign="top" style="width:269.3pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:55.1pt;
-  margin-bottom:0cm;margin-left:55.65pt;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">0.9630709426627794<o:p></o:p></span></p>
-  </td>
- </tr>
- <tr style="mso-yfti-irow:3;height:21.9pt">
-  <td width="359" valign="top" style="width:269.3pt;border:solid black 1.0pt;
-  border-top:none;mso-border-top-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:55.1pt;
-  margin-bottom:0cm;margin-left:55.65pt;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">39.0<o:p></o:p></span></p>
-  </td>
-  <td width="359" valign="top" style="width:269.3pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:55.1pt;
-  margin-bottom:0cm;margin-left:55.65pt;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">0.956268221574344<o:p></o:p></span></p>
-  </td>
- </tr>
- <tr style="mso-yfti-irow:4;height:21.9pt">
-  <td width="359" valign="top" style="width:269.3pt;border:solid black 1.0pt;
-  border-top:none;mso-border-top-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:55.1pt;
-  margin-bottom:0cm;margin-left:55.65pt;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">27.0<o:p></o:p></span></p>
-  </td>
-  <td width="359" valign="top" style="width:269.3pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:55.1pt;
-  margin-bottom:0cm;margin-left:55.65pt;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">0.967930029154519<o:p></o:p></span></p>
-  </td>
- </tr>
- <tr style="mso-yfti-irow:5;mso-yfti-lastrow:yes;height:21.9pt">
-  <td width="359" valign="top" style="width:269.3pt;border:solid black 1.0pt;
-  border-top:none;mso-border-top-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:55.1pt;
-  margin-bottom:0cm;margin-left:55.65pt;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">31.0<o:p></o:p></span></p>
-  </td>
-  <td width="359" valign="top" style="width:269.3pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:55.1pt;
-  margin-bottom:0cm;margin-left:55.65pt;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">0.9689018464528668<o:p></o:p></span></p>
-  </td>
- </tr>
-</tbody></table></div>
+## 📄 The PDF Report
 
-<hr>
+Every run writes `DecisionTreeReport.pdf` with:
 
-### Experiment 2: Range of train-test split ratios
-- The function iterates over a range of training set sizes (30% to 70%) and performs the experiment five times with different random seeds.
-- For each training set size, it calculates the mean, maximum, and minimum accuracy and tree size for all iterations.
-- The accuracy and tree size for each iteration are displayed in the following tables:
+- the date, time and authors;
+- **Experiment 1:** a table of the 5 runs at 25% training data;
+- **Experiment 2:** mean, max and min of accuracy and of tree size for each training size;
+- the two plots: mean accuracy (`exp1.png`) and mean tree size (`exp2.png`) against training size.
 
+> [!NOTE]
+> **Reading the report:** in the Experiment 1 table, the column titled *Set Size* holds the **tree size** (node count) of each run. In Experiment 2, *Iteration* is the **training share** (30%–70%). Both plots label their y-axis *accuracy*, but `exp2.png` shows the **tree size**.
 
-### Accuracy for each iteration ###
-<div class="WordSection1" align="center"><table class="MsoNormalTable" border="1" cellspacing="0" cellpadding="0" style="margin-left:5.8pt;border-collapse:collapse;mso-table-layout-alt:fixed;
- border:none;mso-border-alt:solid black .75pt;mso-yfti-tbllook:480;mso-padding-alt:
- 0cm 0cm 0cm 0cm;mso-border-insideh:.75pt solid black;mso-border-insidev:.75pt solid black">
- <tbody><tr style="mso-yfti-irow:0;mso-yfti-firstrow:yes;height:21.9pt">
-  <td width="113" valign="top" style="width:3.0cm;border:solid black 1.0pt;
-  mso-border-alt:solid black .75pt;background:#103E91;padding:0cm 0cm 0cm 0cm;
-  height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:9.3pt;
-  margin-bottom:0cm;margin-left:9.85pt;margin-bottom:.0001pt"><b style="mso-bidi-font-weight:normal"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt;font-family:&quot;Arial&quot;,sans-serif;mso-hansi-font-family:&quot;Arial MT&quot;;
-  mso-bidi-font-family:&quot;Arial MT&quot;;color:white">Iteration</span></b><b style="mso-bidi-font-weight:normal"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt;font-family:&quot;Arial&quot;,sans-serif;mso-hansi-font-family:&quot;Arial MT&quot;;
-  mso-bidi-font-family:&quot;Arial MT&quot;"><o:p></o:p></span></b></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border:solid black 1.0pt;
-  border-left:none;mso-border-left-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  background:#103E91;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-left:43.6pt"><b style="mso-bidi-font-weight:
-  normal"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt;font-family:
-  &quot;Arial&quot;,sans-serif;mso-hansi-font-family:&quot;Arial MT&quot;;mso-bidi-font-family:
-  &quot;Arial MT&quot;;color:white">Mean</span></b><b style="mso-bidi-font-weight:normal"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt;font-family:&quot;Arial&quot;,sans-serif;
-  mso-hansi-font-family:&quot;Arial MT&quot;;mso-bidi-font-family:&quot;Arial MT&quot;"><o:p></o:p></span></b></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border:solid black 1.0pt;
-  border-left:none;mso-border-left-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  background:#103E91;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><b style="mso-bidi-font-weight:normal"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt;font-family:&quot;Arial&quot;,sans-serif;
-  mso-hansi-font-family:&quot;Arial MT&quot;;mso-bidi-font-family:&quot;Arial MT&quot;;color:white">Max</span></b><b style="mso-bidi-font-weight:normal"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt;font-family:&quot;Arial&quot;,sans-serif;mso-hansi-font-family:&quot;Arial MT&quot;;
-  mso-bidi-font-family:&quot;Arial MT&quot;"><o:p></o:p></span></b></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border:solid black 1.0pt;
-  border-left:none;mso-border-left-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  background:#103E91;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><b style="mso-bidi-font-weight:normal"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt;font-family:&quot;Arial&quot;,sans-serif;
-  mso-hansi-font-family:&quot;Arial MT&quot;;mso-bidi-font-family:&quot;Arial MT&quot;;color:white">Min</span></b><b style="mso-bidi-font-weight:normal"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt;font-family:&quot;Arial&quot;,sans-serif;mso-hansi-font-family:&quot;Arial MT&quot;;
-  mso-bidi-font-family:&quot;Arial MT&quot;"><o:p></o:p></span></b></p>
-  </td>
- </tr>
- <tr style="mso-yfti-irow:1;height:21.9pt">
-  <td width="113" valign="top" style="width:3.0cm;border:solid black 1.0pt;
-  border-top:none;mso-border-top-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:9.3pt;
-  margin-bottom:0cm;margin-left:9.85pt;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">30%<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">0.96774<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">0.97815<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">0.95421<o:p></o:p></span></p>
-  </td>
- </tr>
- <tr style="mso-yfti-irow:2;height:21.9pt">
-  <td width="113" valign="top" style="width:3.0cm;border:solid black 1.0pt;
-  border-top:none;mso-border-top-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:9.3pt;
-  margin-bottom:0cm;margin-left:9.85pt;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">40%<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">0.97282<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">0.97937<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">0.96723<o:p></o:p></span></p>
-  </td>
- </tr>
- <tr style="mso-yfti-irow:3;height:21.9pt">
-  <td width="113" valign="top" style="width:3.0cm;border:solid black 1.0pt;
-  border-top:none;mso-border-top-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:9.3pt;
-  margin-bottom:0cm;margin-left:9.85pt;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">50%<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">0.97376<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">0.98834<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">0.96064<o:p></o:p></span></p>
-  </td>
- </tr>
- <tr style="mso-yfti-irow:4;height:21.9pt">
-  <td width="113" valign="top" style="width:3.0cm;border:solid black 1.0pt;
-  border-top:none;mso-border-top-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:9.3pt;
-  margin-bottom:0cm;margin-left:9.85pt;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">60%<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">0.98069<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">0.98361<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">0.96903<o:p></o:p></span></p>
-  </td>
- </tr>
- <tr style="mso-yfti-irow:5;mso-yfti-lastrow:yes;height:21.9pt">
-  <td width="113" valign="top" style="width:3.0cm;border:solid black 1.0pt;
-  border-top:none;mso-border-top-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:9.3pt;
-  margin-bottom:0cm;margin-left:9.85pt;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">70%<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">0.97961<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">0.99029<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">0.9733<o:p></o:p></span></p>
-  </td></tr></tbody></table></div>
+## 🛠️ Tech Stack
 
-### Size for each iteration ###
-<div class="WordSection1" align="center"><div align="center"><table class="MsoNormalTable" border="1" cellspacing="0" cellpadding="0" style="border-collapse:collapse;mso-table-layout-alt:fixed;border:none;
- mso-border-alt:solid black .75pt;mso-yfti-tbllook:480;mso-padding-alt:0cm 0cm 0cm 0cm;
- mso-border-insideh:.75pt solid black;mso-border-insidev:.75pt solid black">
- <tbody><tr style="mso-yfti-irow:0;mso-yfti-firstrow:yes;height:21.9pt">
-  <td width="113" valign="top" style="width:3.0cm;border:solid black 1.0pt;
-  mso-border-alt:solid black .75pt;background:#103E91;padding:0cm 0cm 0cm 0cm;
-  height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:9.3pt;
-  margin-bottom:0cm;margin-left:9.85pt;margin-bottom:.0001pt"><b style="mso-bidi-font-weight:normal"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt;font-family:&quot;Arial&quot;,sans-serif;mso-hansi-font-family:&quot;Arial MT&quot;;
-  mso-bidi-font-family:&quot;Arial MT&quot;;color:white">Iteration</span></b><b style="mso-bidi-font-weight:normal"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt;font-family:&quot;Arial&quot;,sans-serif;mso-hansi-font-family:&quot;Arial MT&quot;;
-  mso-bidi-font-family:&quot;Arial MT&quot;"><o:p></o:p></span></b></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border:solid black 1.0pt;
-  border-left:none;mso-border-left-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  background:#103E91;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-left:43.6pt"><b style="mso-bidi-font-weight:
-  normal"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt;font-family:
-  &quot;Arial&quot;,sans-serif;mso-hansi-font-family:&quot;Arial MT&quot;;mso-bidi-font-family:
-  &quot;Arial MT&quot;;color:white">Mean</span></b><b style="mso-bidi-font-weight:normal"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt;font-family:&quot;Arial&quot;,sans-serif;
-  mso-hansi-font-family:&quot;Arial MT&quot;;mso-bidi-font-family:&quot;Arial MT&quot;"><o:p></o:p></span></b></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border:solid black 1.0pt;
-  border-left:none;mso-border-left-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  background:#103E91;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:57.35pt;
-  margin-bottom:0cm;margin-left:0cm;margin-bottom:.0001pt"><b style="mso-bidi-font-weight:
-  normal"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt;font-family:
-  &quot;Arial&quot;,sans-serif;mso-hansi-font-family:&quot;Arial MT&quot;;mso-bidi-font-family:
-  &quot;Arial MT&quot;;color:white">Max</span></b><b style="mso-bidi-font-weight:normal"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt;font-family:&quot;Arial&quot;,sans-serif;
-  mso-hansi-font-family:&quot;Arial MT&quot;;mso-bidi-font-family:&quot;Arial MT&quot;"><o:p></o:p></span></b></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border:solid black 1.0pt;
-  border-left:none;mso-border-left-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  background:#103E91;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><b style="mso-bidi-font-weight:normal"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt;font-family:&quot;Arial&quot;,sans-serif;
-  mso-hansi-font-family:&quot;Arial MT&quot;;mso-bidi-font-family:&quot;Arial MT&quot;;color:white">Min</span></b><b style="mso-bidi-font-weight:normal"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt;font-family:&quot;Arial&quot;,sans-serif;mso-hansi-font-family:&quot;Arial MT&quot;;
-  mso-bidi-font-family:&quot;Arial MT&quot;"><o:p></o:p></span></b></p>
-  </td>
- </tr>
- <tr style="mso-yfti-irow:1;height:21.9pt">
-  <td width="113" valign="top" style="width:3.0cm;border:solid black 1.0pt;
-  border-top:none;mso-border-top-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:9.3pt;
-  margin-bottom:0cm;margin-left:9.85pt;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">30%<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">31.8<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:57.35pt;
-  margin-bottom:0cm;margin-left:0cm;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">37.0<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">25.0<o:p></o:p></span></p>
-  </td>
- </tr>
- <tr style="mso-yfti-irow:2;height:21.9pt">
-  <td width="113" valign="top" style="width:3.0cm;border:solid black 1.0pt;
-  border-top:none;mso-border-top-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:9.3pt;
-  margin-bottom:0cm;margin-left:9.85pt;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">40%<o:p></o:p></span></p>
-  </td><td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">37.4<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:57.35pt;
-  margin-bottom:0cm;margin-left:0cm;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">41.0<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">35.0<o:p></o:p></span></p>
-  </td>
- </tr>
- <tr style="mso-yfti-irow:3;height:21.9pt">
-  <td width="113" valign="top" style="width:3.0cm;border:solid black 1.0pt;
-  border-top:none;mso-border-top-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:9.3pt;
-  margin-bottom:0cm;margin-left:9.85pt;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">50%<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">35.8<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:57.35pt;
-  margin-bottom:0cm;margin-left:0cm;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">45.0<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">27.0<o:p></o:p></span></p>
-  </td>
- </tr>
- <tr style="mso-yfti-irow:4;height:21.9pt">
-  <td width="113" valign="top" style="width:3.0cm;border:solid black 1.0pt;
-  border-top:none;mso-border-top-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:9.3pt;
-  margin-bottom:0cm;margin-left:9.85pt;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">60%<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">41.0<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:57.35pt;
-  margin-bottom:0cm;margin-left:0cm;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">47.0<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">35.0<o:p></o:p></span></p>
-  </td>
- </tr>
- <tr style="mso-yfti-irow:5;mso-yfti-lastrow:yes;height:21.9pt">
-  <td width="113" valign="top" style="width:3.0cm;border:solid black 1.0pt;
-  border-top:none;mso-border-top-alt:solid black .75pt;mso-border-alt:solid black .75pt;
-  padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:9.3pt;
-  margin-bottom:0cm;margin-left:9.85pt;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">70%<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">47.0<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph" style="margin-top:.75pt;margin-right:57.35pt;
-  margin-bottom:0cm;margin-left:0cm;margin-bottom:.0001pt"><span style="font-size:16.0pt;mso-bidi-font-size:11.0pt">51.0<o:p></o:p></span></p>
-  </td>
-  <td width="197" valign="top" style="width:147.4pt;border-top:none;border-left:
-  none;border-bottom:solid black 1.0pt;border-right:solid black 1.0pt;
-  mso-border-top-alt:solid black .75pt;mso-border-left-alt:solid black .75pt;
-  mso-border-alt:solid black .75pt;padding:0cm 0cm 0cm 0cm;height:21.9pt">
-  <p class="TableParagraph"><span style="font-size:16.0pt;mso-bidi-font-size:
-  11.0pt">41.0<o:p></o:p></span></p></td></tr></tbody></table></div><br></div>
-  
-     
-## Usage
+| Area | Technologies |
+|---|---|
+| **Language** | Python 3.8 – 3.11 (pandas 1.x) |
+| **Model** | scikit-learn `DecisionTreeClassifier` (default settings: Gini, grown until pure) |
+| **Data** | pandas, NumPy, scikit-learn `train_test_split` |
+| **Reporting** | Matplotlib (exp1.png, exp2.png), FPDF 1.7.2 (DecisionTreeReport.pdf) |
 
-To run the code, follow these steps:
+## 📁 Project Structure
 
-1. Install the required libraries: `sklearn`, `pandas`, `numpy`, and `matplotlib.pyplot`.
-2. Download the "BankNote_Authentication.csv" dataset and place it in the same directory as the code file.
-3. Run the code. The main function will execute the experiments and generate the accuracy and tree size results.
-4. The code will also generate plots showing the accuracy and tree size against the training set size.
+```text
+DT-Banknote-Authenticator
+├── main.py                       # experiments, statistics, plots and PDF report
+├── BankNote_Authentication.csv   # 1,372 banknotes, 4 features + class
+├── exp1.png                      # mean accuracy vs training size (earlier run)
+├── exp2.png                      # mean tree size vs training size (earlier run)
+├── DecisionTreeReport.pdf        # report from an earlier run (regenerated by main.py)
+└── LICENSE.md
+```
 
+## 🚀 Getting Started
 
-## Conclusion
+**Prerequisites:** Python 3.8 – 3.11 (the last versions with pandas 1.x wheels).
 
-In conclusion, this Python code provides a practical implementation of banknote authentication using a decision tree algorithm. It allows for experimentation with different train-test split ratios and training set sizes, providing insights into how these factors affect the accuracy and size of the decision tree model.
+```bash
+git clone https://github.com/KhaledAshrafH/DT-Banknote-Authenticator.git
+cd DT-Banknote-Authenticator
+pip install scikit-learn numpy matplotlib "pandas<2" "fpdf==1.7.2"
+python main.py
+```
 
+The script shows two plots (close each window to continue), then writes `exp1.png`, `exp2.png` and `DecisionTreeReport.pdf` next to `main.py`.
 
-## Contributing
+## 👥 Team
 
-Contributions are welcome! If you find any issues or have suggestions for improvement, please open an issue or submit a pull request.
+| Name | GitHub |
+|---|---|
+| Khaled Ashraf Hanafy | [@KhaledAshrafH](https://github.com/KhaledAshrafH) |
+| Noura Ashraf Abdelnaby | [@NouraAshraff](https://github.com/NouraAshraff) |
+| Samaa Khalifa Elsayed | [@SamaaKhalifa](https://github.com/SamaaKhalifa) |
 
+## 🙏 Acknowledgments
 
-## Team
+The data is the [Banknote Authentication dataset](https://archive.ics.uci.edu/dataset/267/banknote+authentication) from the UCI Machine Learning Repository.
 
-- [Khaled Ashraf Hanafy Mahmoud - 20190186](https://github.com/KhaledAshrafH).
-- [Noura Ashraf Abdelnaby Mansour - 20190592](https://github.com/NouraAshraff).
-- [Samaa Khalifa Elsayed Othman - 20190247](https://github.com/SamaaKhalifa).
+## 📄 License
 
-## License
+Distributed under the **MIT License**. See [`LICENSE.md`](LICENSE.md) for details.
 
-This program is licensed under the [MIT License](LICENSE.md).
+---
+
+<div align="center">
+  <sub>Built by <a href="https://github.com/KhaledAshrafH">Khaled Ashraf</a> &nbsp;·&nbsp; <a href="https://khaledashraf.vercel.app/en">Portfolio</a> &nbsp;·&nbsp; <a href="https://linkedin.com/in/5aleda4rf">LinkedIn</a></sub>
+  <br />
+  <sub>If you find this project useful, consider giving it a ⭐</sub>
+</div>
