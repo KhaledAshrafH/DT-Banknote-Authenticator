@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/cover.png" alt="DT Banknote Authenticator cover" width="100%" />
+<img src="assets/DT-Banknote-Authenticator-cover-rounded.png" alt="DT Banknote Authenticator cover" width="100%" />
 
 # DT Banknote Authenticator
 
